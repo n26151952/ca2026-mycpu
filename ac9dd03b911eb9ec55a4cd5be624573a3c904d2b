@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "N26151952",
+ "email": "n26151952@gs.ncku.edu.tw",
+ "head": "ac9dd03b911eb9ec55a4cd5be624573a3c904d2b",
+ "base": "808ee79450b6f2e8b50645d24dee25f2e610ab62",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala"
+ ],
+ "change_sha256": "b58d1605fd6649e2955c115c28963910f3b971b5776b36859585f2dbe7298c6c",
+ "questions": [
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+   "line": 175,
+   "exercise": "2.1",
+   "quote": "      Kind.Alu    -> writes(ResultSource.Alu),",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This row enables register write-back and selects the ALU result as the value to write. In the cycle the instruction executes, Execute reads io.m.rd_source to select the ALU output. The result is written to rd when the instruction commits."
+  },
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+   "line": 156,
+   "exercise": "2.4",
+   "quote": "    val divisor_negative = is_signed && divisor(31)",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "During Setup, bit 31 of divisor is a sign bit only for a signed operation. The is_signed check makes sure that DIVU and REMU treat that bit as part of the value. If I checked bit 31 alone, DIVU would treat 0xFFFFFFFF as negative and turn it into 1 before dividing, which can give the wrong quotient."
+  }
+ ],
+ "answered_at": "2026-12-18T23:50:19+0800"
+}
