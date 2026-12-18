@@ -1,0 +1,41 @@
+{
+ "schema": 2,
+ "student": "N26151952",
+ "email": "n26151952@gs.ncku.edu.tw",
+ "head": "808ee79450b6f2e8b50645d24dee25f2e610ab62",
+ "base": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "bd06c4d0916bf1f7cc55a6808adb8a1c7df26e79a35381dda4694eb2c8855bcb",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 102,
+   "exercise": "1.6",
+   "quote": "  io.done           := !io.access || io.dmem.resp.valid",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line tells the CPU whether the current instruction still needs to wait in the memory stage. If the instruction has no data access, done is 1 immediately. If a load or store sends a memory request, done becomes 1 in the same cycle that the device asserts resp.valid. The CPU uses memory.io.done in completes to decide whether the current instruction can finish in that cycle."
+  },
+  {
+   "file": "software/programs/quiz-nn/routines.S",
+   "line": 34,
+   "exercise": null,
+   "quote": "quiz_state_copy:",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "quiz_state_copy is a label that marks the entry point of the function. The caller jumps to this address with the destination index in a0 and the source index in a1. The label emits no machine code, so it adds zero cycles to a call. Removing it would leave the function without a defined entry address, so the program could not build and there would be no call to time."
+  }
+ ],
+ "answered_at": "2026-12-18T16:37:27+0800"
+}
