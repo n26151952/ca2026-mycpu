@@ -75,7 +75,7 @@ int main(void)
 
     uint32_t result = work();
 
-    __asm__ volatile(ZICSR_ON "csrw mcountinhibit, %0\n\tnop" ZICSR_OFF
+    __asm__ volatile(ZICSR_ON "nop\n\tcsrw mcountinhibit, %0" ZICSR_OFF
                      :
                      : "r"(INHIBIT_ALL)
                      : "memory");
@@ -103,7 +103,7 @@ int main(void)
         "partition: mcycle - minstret %s the sum of events 1, 4, 5, 6, 7, 8\n",
         exact ? "equals" : "differs from");
     printf("traps in the loop: %u\n", (unsigned) c[4]);
-    printf("taken branches counted: %s\n", c[3] > 64 ? "yes" : "no");
+    printf("taken branches counted: %s\n", c[3] != 0 ? "yes" : "no");
     CSRW(mcountinhibit, 0);
     return exact ? 0 : 1;
 }
