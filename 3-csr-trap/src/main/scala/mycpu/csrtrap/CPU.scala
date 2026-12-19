@@ -152,7 +152,10 @@ class CPU(
   // started for it in the execute stage, and a division in progress for it is abandoned. The
   // divider's handshake and its `kill` are defined in `Divider` (T2), whose paragraph on
   // combinational paths says what `kill` may depend on (handout §T3.3).
-  ?
+
+  take_interrupt := csr.io.irq.valid && fetched && !wfi_waiting
+  execute.io.valid := fetched && !take_interrupt
+  execute.io.kill := take_interrupt
 
   // ---- CSR instructions: presented in the cycle in which they execute (they never wait)
   val cmd = csr.io.csr.cmd
@@ -192,7 +195,14 @@ class CPU(
   // of this class: whether the WFI at the pc has already waited, and the `mip` its record shows.
   // `csr.io.irq.wake` says that an enabled interrupt is pending (`InterruptRequest`; Privileged
   // spec §3.3.3, "Wait for Interrupt"; handout §T3.3).
-  ?
+
+  val instruction_done = Mux(sys.wfi, csr.io.irq.wake, execute.io.done && memory.io.done)
+  completes := fetched && !take_interrupt && instruction_done
+  wfi_waiting := fetched && sys.wfi && !take_interrupt && !csr.io.irq.wake
+
+  when(!wfi_waiting) {
+    wfi_mip := csr.io.mip
+  }
 
   // [CA26: Exercise 3.7] Traps and commit: what an instruction that traps leaves undone
   // Contract: `trap` and `commit` as their comments above say, and `memory.io.enable`, the data
@@ -201,7 +211,12 @@ class CPU(
   // lists the effects that must not happen. Every effect below is gated by `commit` or `trap`
   // alone, and `MemoryAccess` explains why a request on the data port is an effect in itself
   // (`CsrFile` for the contract of its ports; handout §T3.2).
-  ?
+  val early_exception = causes.fetch_fault || causes.illegal || causes.ecall ||
+    causes.ebreak || causes.target_misaligned
+
+  memory.io.enable := fetched && !take_interrupt && !early_exception
+  trap := take_interrupt || (fetched && exception.valid)
+  commit := completes && !trap
 
   csr.io.trap.interrupt := take_interrupt
   csr.io.trap.exception := trap && !take_interrupt
@@ -304,7 +319,24 @@ object CPU {
     // exception priority"); T3-02 fixes the order of the two memory causes. `c` has what the
     // stages found, with the target of a jump or branch and the address of an access
     // (`ExceptionCauses`; handout §T3.2).
-    ?
+    import mycpu.common.Trap
+
+    val misaligned_cause = Mux(c.store, Trap.StoreMisaligned.U(5.W), Trap.LoadMisaligned.U(5.W))
+    val access_fault_cause = Mux(c.store, Trap.StoreAccess.U(5.W), Trap.LoadAccessFault.U(5.W))
+
+    val cases = Seq(
+      (c.fetch_fault, Trap.InstAccessFault.U(5.W), c.pc),
+      (c.illegal, Trap.Illegal.U(5.W), c.inst),
+      (c.target_misaligned, Trap.InstMisaligned.U(5.W), c.target),
+      (c.ecall, Trap.EcallM.U(5.W), 0.U(32.W)),
+      (c.ebreak, Trap.Breakpoint.U(5.W), c.pc),
+      (c.misaligned, misaligned_cause, c.addr),
+      (c.fault, access_fault_cause, c.addr)
+    )
+
+    exception.valid := cases.map(_._1).reduce(_ || _)
+    exception.bits.cause := MuxCase(0.U(5.W), cases.map { case (raised, cause, _) => raised -> cause })
+    exception.bits.tval := MuxCase(0.U(32.W), cases.map { case (raised, _, tval) => raised -> tval })
     exception
   }
 }
