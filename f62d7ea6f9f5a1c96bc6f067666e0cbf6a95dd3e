@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "N26151952",
+ "email": "n26151952@gs.ncku.edu.tw",
+ "head": "f62d7ea6f9f5a1c96bc6f067666e0cbf6a95dd3e",
+ "base": "ac9dd03b911eb9ec55a4cd5be624573a3c904d2b",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "a6c61994075eceeaac3fa45b7e6b76fa82eb1305955ffe5b4c2e5fe0c9eb7378",
+ "questions": [
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+   "line": 285,
+   "exercise": "3.1",
+   "quote": "  io.csr.illegal := illegal",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "For `csrrw t0, cycle, a0`, `io.csr.illegal` is 1 because `csrrw` attempts to write the read-only `cycle` CSR. The CPU uses this signal to raise an illegal-instruction trap with cause 2. If the signal were stuck at 0, the instruction would retire normally and the expected trap would be missing. The T3 `RiscvTestsSpec` catches this failure with `MUTANT=no-illegal-csr`."
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+   "line": 156,
+   "exercise": "3.9",
+   "quote": "  take_interrupt := csr.io.irq.valid && fetched && !wfi_waiting",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "In `irqdiv`, the timer interrupt arrives at cycle 2054 while `divu` at `0x80000118` is in progress. Both `csr.io.irq.valid` and `fetched` are 1, and `wfi_waiting` is 0, so `take_interrupt` is 1. This makes `execute.io.kill` cancel the division in that cycle. If `take_interrupt` were incorrectly 0, the divider would keep running and the `irqdiv` retire log would be missing the expected timer interrupt record at cycle 2054."
+  }
+ ],
+ "answered_at": "2026-12-19T20:39:24+0800"
+}
