@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "N26151952",
+ "email": "n26151952@gs.ncku.edu.tw",
+ "head": "55f3c2ab444005ffc559737e23b39a5bc6656d7a",
+ "base": "f62d7ea6f9f5a1c96bc6f067666e0cbf6a95dd3e",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala"
+ ],
+ "change_sha256": "ef614acc4ed9e30914dade2d43616baab9b366da92d869ddca61408b1027e83b",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 391,
+   "exercise": "4.6",
+   "quote": "    mem_mip := csr.io.mip",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "This line saves the pending interrupt bits at the clock edge that starts the MEM wait. When the same instruction later finishes, record.mip reads the saved value because mem_waiting is still high during that cycle. The retire record therefore shows the interrupt state from when the instruction first began waiting."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+   "line": 85,
+   "exercise": "4.2",
+   "quote": "      readsEx || readsMem",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "In the Stall variant, this line sets needsStall if the instruction in ID depends on a result that an older instruction in EX or MEM has yet to write back. It matters in the current cycle, when io.stall uses it together with io.id.valid to decide whether to keep the instruction in ID. The instruction can read the result in the cycle the older instruction reaches WB."
+  }
+ ],
+ "answered_at": "2026-12-20T19:34:45+0800"
+}
